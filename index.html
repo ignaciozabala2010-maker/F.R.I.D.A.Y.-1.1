@@ -57,7 +57,7 @@ async function pide(txt){
  ocupada=true;$('estado').textContent='Pensando';
  const turno={role:'user',parts:[{text:txt}]};
  try{
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':clave},body:JSON.stringify({systemInstruction:{parts:[{text:'Eres F.R.I.D.A.Y., una asistente personal serena, eficaz y con un toque de ironía. Respondes en español de España, en una a tres frases, sin formato.'}]},contents:[...historial,turno]})});
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':clave},body:JSON.stringify({systemInstruction:{parts:[{text:'Eres F.R.I.D.A.Y., una asistente personal serena, eficaz y con un toque de ironía. Respondes en español de España, en una a tres frases, sin formato.'}]},contents:[...historial,turno]})});
   const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
   const resp=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('')||'No tengo respuesta para eso.';
   historial=[...historial,turno,{role:'model',parts:[{text:resp}]}].slice(-12);di(resp)
