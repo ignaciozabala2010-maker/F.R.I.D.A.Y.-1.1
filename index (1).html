@@ -73,12 +73,19 @@ function reposo(){$('estado').textContent=activa?'Di «Friday» o toca la esfera
 function arranca(){if(activa&&!callada){try{rec.start()}catch(e){}}}
 function pausa(){callada=true;rec&&rec.abort()}
 function reanuda(){callada=false;reposo();setTimeout(arranca,300)}
-if(SR){rec=new SR();rec.lang='es-ES';
- rec.onresult=e=>{const dicho=e.results[e.resultIndex][0].transcript.trim(),n=dicho.match(NOMBRE);
-  if(n){const orden=dicho.slice(n.index+n[0].length);if(orden){despierta=0;pide(orden)}else{despierta=Date.now();di('Dime.')}}
-  else if(Date.now()-despierta<12000){despierta=0;pide(dicho)}};
- rec.onend=()=>setTimeout(arranca,300);
- rec.onerror=e=>{if(e.error==='not-allowed'){activa=false;$('estado').textContent='Permite el micrófono en los ajustes del navegador'}}}
+if(SR){rec=new SR();rec.lang='es-ES';rec.continuous=true;rec.interimResults=false;
+ rec.onresult=e=>{
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   if(!e.results[i].isFinal)continue;
+   const dicho=e.results[i][0].transcript.trim(),n=dicho.match(NOMBRE);
+   if(n){const orden=dicho.slice(n.index+n[0].length).replace(/^[,.\s]+/,'');if(orden){despierta=0;pide(orden)}else{despierta=Date.now();di('Dime.')}}
+   else if(Date.now()-despierta<12000){despierta=0;pide(dicho)}
+  }};
+ rec.onend=()=>{if(activa&&!callada)setTimeout(arranca,300)};
+ rec.onerror=e=>{
+  if(e.error==='not-allowed'){activa=false;$('estado').textContent='Permite el micrófono en los ajustes del navegador'}
+  else if(e.error!=='aborted'&&e.error!=='no-speech'&&activa&&!callada)setTimeout(arranca,300)
+ }}
 function toca(){if(!SR){$('estado').textContent='Este navegador no reconoce voz: usa Chrome';return}
  if(window.speechSynthesis)speechSynthesis.cancel();hablando=false;
  activa=true;callada=false;despierta=Date.now();$('estado').textContent='Te escucho';arranca()}
